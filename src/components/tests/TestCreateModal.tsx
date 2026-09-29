@@ -26,23 +26,29 @@ const METRICS = [
 const OWNERS = ['Guilherme', 'Leonardo', 'Endrio', 'Lucas', 'Kleber', 'Time de Pré-Vendas', 'Time de Closer', 'Time de Tech']
 
 const ACCOUNTS: Array<{ value: WindsorAccount; label: string; color: string; prefix: string }> = [
-  { value: 'principal', label: 'Meta Principal',   color: 'bg-blue-500',   prefix: 'F' },
-  { value: 'lab',       label: 'Meta Lab',         color: 'bg-purple-500', prefix: 'F' },
-  { value: 'google',    label: 'Google Ads',        color: 'bg-red-500',    prefix: 'G' },
-  { value: 'bing',      label: 'Bing Ads',          color: 'bg-teal-500',   prefix: 'B' },
-  { value: 'linkedin',  label: 'LinkedIn Ads',      color: 'bg-indigo-600', prefix: 'L' },
-  { value: 'tiktok',    label: 'TikTok Ads',        color: 'bg-gray-900',   prefix: 'T' },
-  { value: 'openai',    label: 'OpenAI Ads',        color: 'bg-emerald-600',prefix: 'C' },
+  { value: 'principal',    label: 'Meta Principal',        color: 'bg-blue-500',    prefix: 'F' },
+  { value: 'lab',          label: 'Meta Lab',              color: 'bg-purple-500',  prefix: 'F' },
+  { value: 'captacao',     label: 'Meta Captação',         color: 'bg-amber-500',   prefix: 'F' },
+  { value: 'nutricao',     label: 'Meta Nutrição',         color: 'bg-red-500',     prefix: 'F' },
+  { value: 'distribuicao', label: 'Meta Distribuição',     color: 'bg-pink-500',    prefix: 'F' },
+  { value: 'google',       label: 'Google Ads',            color: 'bg-red-500',     prefix: 'G' },
+  { value: 'bing',         label: 'Bing Ads',              color: 'bg-teal-500',    prefix: 'B' },
+  { value: 'linkedin',     label: 'LinkedIn Ads',          color: 'bg-indigo-600',  prefix: 'L' },
+  { value: 'tiktok',       label: 'TikTok Ads',            color: 'bg-gray-900',    prefix: 'T' },
+  { value: 'openai',       label: 'OpenAI Ads',            color: 'bg-emerald-600', prefix: 'C' },
 ]
 
 const SUGGESTIONS: Record<WindsorAccount, string[]> = {
-  principal: ['F177', 'F175', 'F143', 'F186', 'F113', 'F211', 'financial-c'],
-  lab:       ['F001C1', 'F002C1', 'F003C1', 'F004C1'],
-  google:    ['G67', 'G86', 'G85', 'G77', 'G35'],
-  bing:      ['B01', 'B02'],
-  linkedin:  ['L01', 'L02'],
-  tiktok:    ['T01', 'T02'],
-  openai:    ['C01', 'C02'],
+  principal:    ['F177', 'F175', 'F143', 'F186', 'F113', 'F211', 'financial-c'],
+  lab:          ['F001C1', 'F002C1', 'F003C1', 'F004C1'],
+  captacao:     ['F001CA', 'F002CA'],
+  nutricao:     ['F001NU', 'F002NU'],
+  distribuicao: ['F001DI', 'F002DI'],
+  google:       ['G67', 'G86', 'G85', 'G77', 'G35'],
+  bing:         ['B01', 'B02'],
+  linkedin:     ['L01', 'L02'],
+  tiktok:       ['T01', 'T02'],
+  openai:       ['C01', 'C02'],
 }
 
 const STATUS_OPTS: Array<{ value: Test['status']; color: string; label: string }> = [

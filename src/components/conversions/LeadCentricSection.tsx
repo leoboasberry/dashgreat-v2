@@ -6,6 +6,7 @@ import type { CampaignMetrics } from '../../utils/computeMetrics'
 import { useExcludedCampaigns } from '../../hooks/useExcludedCampaigns'
 import { useExcludedUtms } from '../../hooks/useExcludedUtms'
 import { currentMonthBRT, yesterdayBRT, todayBRT, getDatePresets } from '../../utils/dateBRT'
+import { userKey } from '../../utils/userKeys'
 import KPICards from './KPICards'
 import FunnelChart from './FunnelChart'
 import ChannelTable from './ChannelTable'
@@ -13,7 +14,7 @@ import type { PageData } from '../../hooks/useDashboard'
 
 // ── Filter persistence ────────────────────────────────────────────────────────
 
-const FILTERS_KEY = 'gp_cohort_filters_v1'
+const FILTERS_KEY_BASE = 'gp_cohort_filters_v1'
 
 interface SavedFilters {
   dateFrom: string
@@ -22,7 +23,7 @@ interface SavedFilters {
 
 function loadSaved(): Partial<SavedFilters> {
   try {
-    const raw = localStorage.getItem(FILTERS_KEY)
+    const raw = localStorage.getItem(userKey(FILTERS_KEY_BASE))
     return raw ? JSON.parse(raw) : {}
   } catch {
     return {}
@@ -32,7 +33,7 @@ function loadSaved(): Partial<SavedFilters> {
 function saveTo(partial: Partial<SavedFilters>) {
   try {
     const existing = loadSaved()
-    localStorage.setItem(FILTERS_KEY, JSON.stringify({ ...existing, ...partial }))
+    localStorage.setItem(userKey(FILTERS_KEY_BASE), JSON.stringify({ ...existing, ...partial }))
   } catch {}
 }
 

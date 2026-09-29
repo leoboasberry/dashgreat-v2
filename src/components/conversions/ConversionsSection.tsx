@@ -23,10 +23,11 @@ import MultiSelect from './MultiSelect'
 import ExcludedCampaignsFilter from './ExcludedCampaignsFilter'
 import ExcludedUtmsFilter from './ExcludedUtmsFilter'
 import { currentMonthBRT, yesterdayBRT, todayBRT, getDatePresets } from '../../utils/dateBRT'
+import { userKey } from '../../utils/userKeys'
 
 // ── Filter persistence ────────────────────────────────────────────────────────
 
-const FILTERS_KEY = 'gp_conversions_filters_v2'
+const FILTERS_KEY_BASE = 'gp_conversions_filters_v2'
 
 interface SavedFilters {
   dateFrom: string
@@ -45,7 +46,7 @@ interface SavedFilters {
 
 function loadSaved(): Partial<SavedFilters> {
   try {
-    const raw = localStorage.getItem(FILTERS_KEY)
+    const raw = localStorage.getItem(userKey(FILTERS_KEY_BASE))
     return raw ? JSON.parse(raw) : {}
   } catch {
     return {}
@@ -55,7 +56,7 @@ function loadSaved(): Partial<SavedFilters> {
 function saveTo(partial: Partial<SavedFilters>) {
   try {
     const existing = loadSaved()
-    localStorage.setItem(FILTERS_KEY, JSON.stringify({ ...existing, ...partial }))
+    localStorage.setItem(userKey(FILTERS_KEY_BASE), JSON.stringify({ ...existing, ...partial }))
   } catch {}
 }
 

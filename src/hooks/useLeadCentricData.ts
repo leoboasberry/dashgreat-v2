@@ -35,6 +35,9 @@ export function useLeadCentricData(
     if (forceRefresh) {
       invalidateWindsorCache(dateFrom, dateTo)
       invalidateWindsorAccountCache(dateFrom, dateTo, 'lab')
+      invalidateWindsorAccountCache(dateFrom, dateTo, 'captacao')
+      invalidateWindsorAccountCache(dateFrom, dateTo, 'nutricao')
+      invalidateWindsorAccountCache(dateFrom, dateTo, 'distribuicao')
       invalidateWindsorAccountCache(dateFrom, dateTo, 'openai')
       invalidateLeadCentricCache(dateFrom, dateTo)
     }
@@ -42,12 +45,15 @@ export function useLeadCentricData(
 
     const warnings: string[] = []
 
-    const [mainRows, labRows, openaiRows, rawEvents] = await Promise.all([
+    const [mainRows, labRows, captacaoRows, nutricaoRows, distribuicaoRows, openaiRows, rawEvents] = await Promise.all([
       fetchWindsorData(dateFrom, dateTo).catch((err: unknown) => {
         warnings.push(`Windsor: ${err instanceof Error ? err.message : 'erro desconhecido'}`)
         return [] as WindsorRow[]
       }),
       fetchWindsorForAccount(dateFrom, dateTo, 'lab').catch(() => []),
+      fetchWindsorForAccount(dateFrom, dateTo, 'captacao').catch(() => []),
+      fetchWindsorForAccount(dateFrom, dateTo, 'nutricao').catch(() => []),
+      fetchWindsorForAccount(dateFrom, dateTo, 'distribuicao').catch(() => []),
       fetchWindsorForAccount(dateFrom, dateTo, 'openai').catch(() => []),
       fetchLeadCentricEvents(dateFrom, dateTo).catch((err: unknown) => {
         warnings.push(`Supabase: ${err instanceof Error ? err.message : 'erro desconhecido'}`)
@@ -58,6 +64,9 @@ export function useLeadCentricData(
     const rawWindsorRows: WindsorRow[] = [
       ...mainRows,
       ...(labRows as WindsorRow[]),
+      ...(captacaoRows as WindsorRow[]),
+      ...(nutricaoRows as WindsorRow[]),
+      ...(distribuicaoRows as WindsorRow[]),
       ...(openaiRows as WindsorRow[]),
     ]
 

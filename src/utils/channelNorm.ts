@@ -1,5 +1,6 @@
 export const CHANNELS = [
-  'Google', 'Meta', 'Meta Lab', 'Bing', 'LinkedIn', 'TikTok', 'OpenAI Ads', 'Outras Origens',
+  'Google', 'Meta', 'Meta Lab', 'Meta Captação', 'Meta Nutrição', 'Meta Distribuição',
+  'Bing', 'LinkedIn', 'TikTok', 'OpenAI Ads', 'Outras Origens',
 ] as const
 export type Channel = (typeof CHANNELS)[number]
 
@@ -22,6 +23,9 @@ export function normalizeCrmChannel(platform: string | undefined, utmSource?: st
 export function normalizeWindsorChannel(datasource: string, source?: string, account?: string): Channel {
   // Account-tagged rows take priority (fetched separately to avoid double-counting)
   if (account === 'lab') return 'Meta Lab'
+  if (account === 'captacao') return 'Meta Captação'
+  if (account === 'nutricao') return 'Meta Nutrição'
+  if (account === 'distribuicao') return 'Meta Distribuição'
   if (account === 'openai') return 'OpenAI Ads'
   const ds = (datasource ?? '').toLowerCase()
   const src = (source ?? '').toLowerCase()
@@ -38,6 +42,9 @@ export const CHANNEL_COLORS: Record<Channel, string> = {
   Google: '#EA4335',
   Meta: '#1877F2',
   'Meta Lab': '#8B5CF6',
+  'Meta Captação': '#F59E0B',
+  'Meta Nutrição': '#EF4444',
+  'Meta Distribuição': '#EC4899',
   Bing: '#00809D',
   LinkedIn: '#1a4cb0',
   TikTok: '#010101',

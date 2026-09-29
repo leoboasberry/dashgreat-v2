@@ -44,7 +44,7 @@ export interface Test {
   title: string
   hypothesis: string | null
   decision_metric: string | null
-  account: 'principal' | 'lab' | 'google' | 'bing' | 'linkedin' | 'tiktok' | 'openai'
+  account: 'principal' | 'lab' | 'captacao' | 'nutricao' | 'distribuicao' | 'google' | 'bing' | 'linkedin' | 'tiktok' | 'openai'
   linked_codes: string[]
   category: string | null
   mode: 'finito' | 'continuo'

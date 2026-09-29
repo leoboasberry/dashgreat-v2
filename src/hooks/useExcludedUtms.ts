@@ -1,12 +1,13 @@
 import { useState, useEffect, useRef } from 'react'
 import { loadRemoteSetting, saveRemoteSetting } from '../api/supabase'
+import { userKey } from '../utils/userKeys'
 
-const STORAGE_KEY = 'gp_excluded_utms'
+const BASE_KEY = 'gp_excluded_utms'
 const DEBOUNCE_MS = 500
 
 function loadLocal(): string[] {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
+    const raw = localStorage.getItem(userKey(BASE_KEY))
     return raw ? JSON.parse(raw) : []
   } catch {
     return []
@@ -18,20 +19,22 @@ export function useExcludedUtms() {
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
-    loadRemoteSetting<string[]>('excluded_utms').then((remote) => {
+    const storageKey = userKey(BASE_KEY)
+    loadRemoteSetting<string[]>(storageKey).then((remote) => {
       if (remote) {
         setExcluded(remote)
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(remote))
+        localStorage.setItem(storageKey, JSON.stringify(remote))
       }
     })
   }, [])
 
   function updateExcluded(next: string[]) {
+    const storageKey = userKey(BASE_KEY)
     setExcluded(next)
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+    localStorage.setItem(storageKey, JSON.stringify(next))
     if (debounceRef.current) clearTimeout(debounceRef.current)
     debounceRef.current = setTimeout(() => {
-      saveRemoteSetting('excluded_utms', next)
+      saveRemoteSetting(storageKey, next)
     }, DEBOUNCE_MS)
   }
 

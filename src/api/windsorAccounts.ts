@@ -1,17 +1,25 @@
 /**
- * Windsor.ai — suporte a duas contas nomeadas.
+ * Windsor.ai — suporte a contas nomeadas.
  *
  * Usa variáveis de ambiente:
- *   VITE_WINDSOR_ACCOUNT_PRINCIPAL_ID  — conta principal (consultoria)
- *   VITE_WINDSOR_ACCOUNT_LAB_ID        — conta de testes (Berry Consult Lab)
+ *   VITE_WINDSOR_ACCOUNT_PRINCIPAL_ID   — Meta Principal
+ *   VITE_WINDSOR_ACCOUNT_LAB_ID         — Meta Lab (testes)
+ *   VITE_WINDSOR_ACCOUNT_CAPTACAO_ID    — Meta Captação & Remarketing
+ *   VITE_WINDSOR_ACCOUNT_NUTRICAO_ID    — Meta Nutrição
+ *   VITE_WINDSOR_ACCOUNT_DISTRIBUICAO_ID — Meta Distribuição
+ *   VITE_WINDSOR_ACCOUNT_GOOGLE_ID      — Google Ads
+ *   VITE_WINDSOR_ACCOUNT_BING_ID        — Bing Ads
+ *   VITE_WINDSOR_ACCOUNT_LINKEDIN_ID    — LinkedIn Ads
+ *   VITE_WINDSOR_ACCOUNT_TIKTOK_ID      — TikTok Ads
+ *   VITE_WINDSOR_ACCOUNT_OPENAI_ID      — OpenAI Ads
  *
- * Este módulo é separado de windsor.ts para não impactar o dashboard principal,
- * que continua usando fetchWindsorData() de windsor.ts sem tag de conta.
+ * Contas Meta são buscadas separadamente para evitar dupla contagem com o feed
+ * combinado (VITE_WINDSOR_ACCOUNT_IDS em windsor.ts).
  */
 
 import { getCacheEntry, setCacheEntry } from './cache'
 
-export type WindsorAccount = 'principal' | 'lab' | 'google' | 'bing' | 'linkedin' | 'tiktok' | 'openai'
+export type WindsorAccount = 'principal' | 'lab' | 'captacao' | 'nutricao' | 'distribuicao' | 'google' | 'bing' | 'linkedin' | 'tiktok' | 'openai'
 
 export interface WindsorRowTagged {
   date: string
@@ -60,13 +68,16 @@ const CACHE_VERSION = 'wacct_v1'
 const memCache = new Map<string, WindsorRowTagged[]>()
 
 const ACCOUNT_ENV: Record<WindsorAccount, string> = {
-  principal: 'VITE_WINDSOR_ACCOUNT_PRINCIPAL_ID',
-  lab:       'VITE_WINDSOR_ACCOUNT_LAB_ID',
-  google:    'VITE_WINDSOR_ACCOUNT_GOOGLE_ID',
-  bing:      'VITE_WINDSOR_ACCOUNT_BING_ID',
-  linkedin:  'VITE_WINDSOR_ACCOUNT_LINKEDIN_ID',
-  tiktok:    'VITE_WINDSOR_ACCOUNT_TIKTOK_ID',
-  openai:    'VITE_WINDSOR_ACCOUNT_OPENAI_ID',
+  principal:    'VITE_WINDSOR_ACCOUNT_PRINCIPAL_ID',
+  lab:          'VITE_WINDSOR_ACCOUNT_LAB_ID',
+  captacao:     'VITE_WINDSOR_ACCOUNT_CAPTACAO_ID',
+  nutricao:     'VITE_WINDSOR_ACCOUNT_NUTRICAO_ID',
+  distribuicao: 'VITE_WINDSOR_ACCOUNT_DISTRIBUICAO_ID',
+  google:       'VITE_WINDSOR_ACCOUNT_GOOGLE_ID',
+  bing:         'VITE_WINDSOR_ACCOUNT_BING_ID',
+  linkedin:     'VITE_WINDSOR_ACCOUNT_LINKEDIN_ID',
+  tiktok:       'VITE_WINDSOR_ACCOUNT_TIKTOK_ID',
+  openai:       'VITE_WINDSOR_ACCOUNT_OPENAI_ID',
 }
 
 function getAccountId(account: WindsorAccount): string | null {
@@ -150,7 +161,9 @@ export function invalidateWindsorAccountCache(
   dateTo: string,
   account?: WindsorAccount,
 ) {
-  const targets: WindsorAccount[] = account ? [account] : ['principal', 'lab']
+  const targets: WindsorAccount[] = account
+    ? [account]
+    : ['principal', 'lab', 'captacao', 'nutricao', 'distribuicao', 'google', 'bing', 'linkedin', 'tiktok', 'openai']
   for (const acc of targets) {
     const key = `${CACHE_VERSION}_${acc}_${dateFrom}_${dateTo}`
     memCache.delete(key)

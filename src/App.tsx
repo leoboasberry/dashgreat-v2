@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { RefreshCw, LogOut, Clock, AlertCircle, Loader2, Trash2 } from 'lucide-react'
+import { RefreshCw, LogOut, Clock, AlertCircle, Loader2, Trash2, Users } from 'lucide-react'
 import type { Config } from './types/greatpages'
 import { useDashboard } from './hooks/useDashboard'
 import ConfigScreen from './components/ConfigScreen'
-import LoginScreen from './components/LoginScreen'
+import MultiUserLoginScreen from './components/MultiUserLoginScreen'
 import MetricCard from './components/MetricCard'
 import PageRow from './components/PageRow'
 import SummaryChart from './components/SummaryChart'
@@ -15,13 +15,13 @@ import BackfillSection from './components/backfill/BackfillSection'
 import AudiencesSection from './components/audiences/AudiencesSection'
 import CapiSection from './components/capi/CapiSection'
 import TestsSection from './components/tests/TestsSection'
+import UserManagementPanel from './components/admin/UserManagementPanel'
+import ViewSelector from './components/views/ViewSelector'
+import { AuthProvider, useAuth } from './contexts/AuthContext'
 import { clearAllCache } from './api/cache'
 
 const STORAGE_KEY = 'gp_config'
-const AUTH_KEY = 'gp_password_hash'
-const SESSION_KEY = 'gp_session'
 
-// Credentials baked in at build time from Railway env vars (permanent across all browsers)
 const ENV_CONFIG: Config | null =
   import.meta.env.VITE_GP_TOKEN
     ? {
@@ -32,10 +32,7 @@ const ENV_CONFIG: Config | null =
       }
     : null
 
-// Password stored as plain text env var (VITE_GP_PASSWORD) or as SHA-256 hash in localStorage
-const ENV_PASSWORD: string = (import.meta.env.VITE_GP_PASSWORD as string) ?? ''
-
-type Tab = 'overview' | 'campaigns' | 'conversions' | 'cohort' | 'leads' | 'backfill' | 'audiences' | 'capi' | 'tests'
+type Tab = 'overview' | 'campaigns' | 'conversions' | 'cohort' | 'leads' | 'backfill' | 'audiences' | 'capi' | 'tests' | 'admin'
 
 function loadConfig(): Config | null {
   try {
@@ -46,62 +43,41 @@ function loadConfig(): Config | null {
   }
 }
 
-export default function App() {
-  // In env-var mode the config is always available; otherwise use localStorage
+function AppInner() {
+  const { user, loading: authLoading, firstAccess, logout } = useAuth()
   const [localConfig, setLocalConfig] = useState<Config | null>(loadConfig)
   const config = ENV_CONFIG ?? localConfig
-
-  const [passwordHash, setPasswordHash] = useState<string | null>(() => localStorage.getItem(AUTH_KEY))
-  const [authenticated, setAuthenticated] = useState(() => sessionStorage.getItem(SESSION_KEY) === '1')
   const [activeTab, setActiveTab] = useState<Tab>('conversions')
+
   const { pages, loading, error, cacheAgeSeconds, lastRefreshed, refresh } = useDashboard(
-    config && authenticated ? config : null,
+    config && user ? config : null,
   )
+
   const hideHeader = localStorage.getItem('__h') === '1'
 
-  function handleFirstSetup(c: Config, hash: string) {
+  function handleFirstSetup(c: Config) {
     clearAllCache()
     localStorage.setItem(STORAGE_KEY, JSON.stringify(c))
-    localStorage.setItem(AUTH_KEY, hash)
-    sessionStorage.setItem(SESSION_KEY, '1')
     setLocalConfig(c)
-    setPasswordHash(hash)
-    setAuthenticated(true)
   }
 
-  function handleLogin() {
-    sessionStorage.setItem(SESSION_KEY, '1')
-    setAuthenticated(true)
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <Loader2 size={28} className="animate-spin text-blue-400" />
+      </div>
+    )
   }
 
-  function handleLogout() {
-    sessionStorage.removeItem(SESSION_KEY)
-    setAuthenticated(false)
-  }
-
-  function handleReset() {
-    clearAllCache()
-    localStorage.removeItem(STORAGE_KEY)
-    localStorage.removeItem(AUTH_KEY)
-    sessionStorage.removeItem(SESSION_KEY)
-    setLocalConfig(null)
-    setPasswordHash(null)
-    setAuthenticated(false)
-  }
-
-  // Env-var mode: config is always available, use plain-text password comparison
-  if (ENV_CONFIG) {
-    if (!authenticated) {
-      return <LoginScreen envPassword={ENV_PASSWORD} onLogin={handleLogin} />
+  if (!user) {
+    if (firstAccess || import.meta.env.VITE_SUPABASE_URL) {
+      return <MultiUserLoginScreen />
     }
-  } else {
-    // Local/fallback mode: credentials + password stored in localStorage
-    if (!passwordHash) {
-      return <ConfigScreen existingConfig={localConfig} onSave={handleFirstSetup} />
+    // Fallback: no Supabase configured, show config screen
+    if (!localConfig) {
+      return <ConfigScreen existingConfig={null} onSave={(c, _hash) => handleFirstSetup(c)} />
     }
-    if (!authenticated) {
-      return <LoginScreen storedHash={passwordHash} onLogin={handleLogin} onReset={handleReset} />
-    }
+    return <MultiUserLoginScreen />
   }
 
   // Aggregate totals
@@ -149,6 +125,12 @@ export default function App() {
                 Atualizado: {lastRefreshed.toLocaleTimeString('pt-BR')}
               </span>
             )}
+            {user && (
+              <span className="hidden sm:flex items-center gap-1 text-xs text-gray-400 bg-gray-100 px-2.5 py-1 rounded-full">
+                {user.display_name || user.username}
+              </span>
+            )}
+            <ViewSelector />
             <button
               onClick={() => { clearAllCache(); window.location.reload() }}
               className="flex items-center gap-1.5 text-sm text-gray-400 hover:text-red-500 hover:bg-red-50 px-3 py-1.5 rounded-lg transition-colors"
@@ -166,7 +148,7 @@ export default function App() {
               <span className="hidden sm:inline">Atualizar</span>
             </button>
             <button
-              onClick={handleLogout}
+              onClick={logout}
               className="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
               title="Sair"
             >
@@ -175,7 +157,7 @@ export default function App() {
           </div>
         </div>
 
-        {/* Tab bar — Conversões always shown; GP-dependent tabs appear once pages load */}
+        {/* Tab bar */}
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 flex gap-1 border-t border-gray-100 overflow-x-auto">
           <TabButton active={activeTab === 'conversions'} onClick={() => setActiveTab('conversions')}>
             Conversões
@@ -212,11 +194,17 @@ export default function App() {
           <TabButton active={activeTab === 'capi'} onClick={() => setActiveTab('capi')}>
             CAPI Meta
           </TabButton>
+          {user?.role === 'admin' && (
+            <TabButton active={activeTab === 'admin'} onClick={() => setActiveTab('admin')}>
+              <span className="flex items-center gap-1">
+                <Users size={12} /> Admin
+              </span>
+            </TabButton>
+          )}
         </div>
       </header>
 
       <main className="max-w-[1440px] mx-auto px-4 sm:px-6 py-6 flex flex-col gap-6">
-        {/* Error banner */}
         {error && (
           <div className="flex items-center gap-3 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">
             <AlertCircle size={16} className="shrink-0" />
@@ -224,7 +212,6 @@ export default function App() {
           </div>
         )}
 
-        {/* Global loading state — only show spinner when on a GP-dependent tab */}
         {loading && pages.length === 0 && activeTab !== 'conversions' && (
           <div className="flex flex-col items-center justify-center py-20 gap-3 text-gray-400">
             <Loader2 size={32} className="animate-spin text-blue-400" />
@@ -232,27 +219,20 @@ export default function App() {
           </div>
         )}
 
-        {/* ── Conversões — always available, even if GreatPages is down ── */}
         {activeTab === 'conversions' && <ConversionsSection pages={pages} />}
-
-        {/* ── Coorte de Leads — atribuição por data de criação do lead ── */}
         {activeTab === 'cohort' && <LeadCentricSection pages={pages} />}
-
-        {/* ── Backfill CRM — always available ── */}
         {activeTab === 'backfill' && <BackfillSection pages={pages} />}
-
-        {/* ── Audiências Meta — always available ── */}
         {activeTab === 'audiences' && <AudiencesSection pages={pages} />}
-
-        {/* ── CAPI Meta — always available ── */}
         {activeTab === 'capi' && <CapiSection pages={pages} />}
-
-        {/* ── Testes — always available ── */}
         {activeTab === 'tests' && <TestsSection />}
+        {activeTab === 'admin' && user?.role === 'admin' && (
+          <div className="bg-white border border-gray-100 rounded-2xl p-6">
+            <UserManagementPanel />
+          </div>
+        )}
 
         {pages.length > 0 && (
           <>
-            {/* ── Visão Geral ── */}
             {activeTab === 'overview' && (
               <>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -281,9 +261,7 @@ export default function App() {
                     color="text-purple-600"
                   />
                 </div>
-
                 <SummaryChart pages={pages} />
-
                 <div>
                   <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-3">
                     Páginas ({pages.length})
@@ -297,10 +275,8 @@ export default function App() {
               </>
             )}
 
-            {/* ── Leads do Dia ── */}
             {activeTab === 'leads' && <LeadsSection pages={pages} />}
 
-            {/* ── Origem & Campanhas ── */}
             {activeTab === 'campaigns' && (
               <>
                 {loadingLeads && (
@@ -316,6 +292,14 @@ export default function App() {
         )}
       </main>
     </div>
+  )
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <AppInner />
+    </AuthProvider>
   )
 }
 

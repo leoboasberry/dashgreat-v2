@@ -36,6 +36,9 @@ export function useConversionsData(
     if (forceRefresh) {
       invalidateWindsorCache(dateFrom, dateTo)
       invalidateWindsorAccountCache(dateFrom, dateTo, 'lab')
+      invalidateWindsorAccountCache(dateFrom, dateTo, 'captacao')
+      invalidateWindsorAccountCache(dateFrom, dateTo, 'nutricao')
+      invalidateWindsorAccountCache(dateFrom, dateTo, 'distribuicao')
       invalidateWindsorAccountCache(dateFrom, dateTo, 'openai')
       invalidateSupabaseCache(dateFrom, dateTo)
     }
@@ -43,14 +46,17 @@ export function useConversionsData(
 
     const warnings: string[] = []
 
-    const [mainRows, labRows, openaiRows, rawEvents] = await Promise.all([
+    const [mainRows, labRows, captacaoRows, nutricaoRows, distribuicaoRows, openaiRows, rawEvents] = await Promise.all([
       // Main combined fetch (Meta Principal + Google + Bing + LinkedIn + TikTok)
       fetchWindsorData(dateFrom, dateTo).catch((err: unknown) => {
         warnings.push(`Windsor: ${err instanceof Error ? err.message : 'erro desconhecido'}`)
         return [] as WindsorRow[]
       }),
-      // Meta Lab — fetched separately so spend não é duplicado
+      // Contas Meta separadas para evitar dupla contagem
       fetchWindsorForAccount(dateFrom, dateTo, 'lab').catch(() => []),
+      fetchWindsorForAccount(dateFrom, dateTo, 'captacao').catch(() => []),
+      fetchWindsorForAccount(dateFrom, dateTo, 'nutricao').catch(() => []),
+      fetchWindsorForAccount(dateFrom, dateTo, 'distribuicao').catch(() => []),
       // OpenAI Ads — fetched separately
       fetchWindsorForAccount(dateFrom, dateTo, 'openai').catch(() => []),
       fetchEvents(dateFrom, dateTo).catch((err: unknown) => {
@@ -63,6 +69,9 @@ export function useConversionsData(
     const rawWindsorRows: WindsorRow[] = [
       ...mainRows,
       ...(labRows as WindsorRow[]),
+      ...(captacaoRows as WindsorRow[]),
+      ...(nutricaoRows as WindsorRow[]),
+      ...(distribuicaoRows as WindsorRow[]),
       ...(openaiRows as WindsorRow[]),
     ]
 
