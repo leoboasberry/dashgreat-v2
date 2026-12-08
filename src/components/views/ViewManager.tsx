@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
-import { X, Save, Trash2, Play, Loader2, Globe, Lock } from 'lucide-react'
+import { X, Save, Trash2, Play, Loader2, Globe, Lock, RefreshCw } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
-import { listViews, saveView, deleteView, applyView, DashboardView } from '../../api/views'
+import { listViews, saveView, updateView, deleteView, applyView, DashboardView } from '../../api/views'
 
 interface Props {
   onClose: () => void
@@ -16,6 +16,7 @@ export default function ViewManager({ onClose }: Props) {
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
   const [applying, setApplying] = useState<string | null>(null)
+  const [updating, setUpdating] = useState<string | null>(null)
 
   async function load() {
     if (!user) return
@@ -49,6 +50,16 @@ export default function ViewManager({ onClose }: Props) {
   async function handleDelete(v: DashboardView) {
     await deleteView(v.id)
     load()
+  }
+
+  async function handleUpdate(v: DashboardView) {
+    setUpdating(v.id)
+    try {
+      await updateView(v.id)
+      load()
+    } finally {
+      setUpdating(null)
+    }
   }
 
   function handleApply(v: DashboardView) {
@@ -118,6 +129,16 @@ export default function ViewManager({ onClose }: Props) {
                   <Lock size={13} className="text-gray-300 shrink-0" />
                 )}
                 <span className="text-sm flex-1 truncate text-gray-700">{v.name}</span>
+                {isOwner(v) && (
+                  <button
+                    onClick={() => handleUpdate(v)}
+                    disabled={updating === v.id}
+                    title="Salvar filtros atuais nesta visão"
+                    className="p-1.5 text-blue-500 hover:bg-blue-50 rounded-lg transition-colors disabled:opacity-50"
+                  >
+                    {updating === v.id ? <Loader2 size={13} className="animate-spin" /> : <RefreshCw size={13} />}
+                  </button>
+                )}
                 <button
                   onClick={() => handleApply(v)}
                   disabled={applying === v.id}

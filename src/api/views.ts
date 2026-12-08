@@ -124,6 +124,14 @@ export async function saveView(name: string, userId: string, isShared: boolean):
   return rows[0]
 }
 
+export async function updateView(viewId: string): Promise<void> {
+  const filters = captureCurrentFilters()
+  await postgrest<null>(`dashboard_views?id=eq.${viewId}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ filters, updated_at: new Date().toISOString() }),
+  })
+}
+
 export async function deleteView(viewId: string): Promise<void> {
   await postgrest<null>(`dashboard_views?id=eq.${viewId}`, { method: 'DELETE' })
 }
