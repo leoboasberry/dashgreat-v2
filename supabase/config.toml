@@ -411,3 +411,12 @@ s3_secret_key = "env(S3_SECRET_KEY)"
 # declarative_schema_path = "./database"
 # JSON string passed through to pg-delta SQL formatting.
 # format_options = "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":80,\"commaStyle\":\"trailing\"}"
+
+[functions.bing-lead-ingest]
+verify_jwt = false
+
+[functions.crm-webhook]
+verify_jwt = false
+
+[functions.msads-oauth]
+verify_jwt = false

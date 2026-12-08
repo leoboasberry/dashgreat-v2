@@ -14,6 +14,8 @@ import LeadsSection from './components/leads/LeadsSection'
 import BackfillSection from './components/backfill/BackfillSection'
 import AudiencesSection from './components/audiences/AudiencesSection'
 import CapiSection from './components/capi/CapiSection'
+import MsadsSection from './components/msads/MsadsSection'
+import ActiveClientsAudienceSection from './components/audiences/ActiveClientsAudienceSection'
 import TestsSection from './components/tests/TestsSection'
 import UserManagementPanel from './components/admin/UserManagementPanel'
 import ViewSelector from './components/views/ViewSelector'
@@ -32,7 +34,7 @@ const ENV_CONFIG: Config | null =
       }
     : null
 
-type Tab = 'overview' | 'campaigns' | 'conversions' | 'cohort' | 'leads' | 'backfill' | 'audiences' | 'capi' | 'tests' | 'admin'
+type Tab = 'overview' | 'campaigns' | 'conversions' | 'cohort' | 'leads' | 'backfill' | 'audiences' | 'capi' | 'msads' | 'clientsaud' | 'tests' | 'admin'
 
 function loadConfig(): Config | null {
   try {
@@ -194,6 +196,12 @@ function AppInner() {
           <TabButton active={activeTab === 'capi'} onClick={() => setActiveTab('capi')}>
             CAPI Meta
           </TabButton>
+          <TabButton active={activeTab === 'msads'} onClick={() => setActiveTab('msads')}>
+            Microsoft Ads
+          </TabButton>
+          <TabButton active={activeTab === 'clientsaud'} onClick={() => setActiveTab('clientsaud')}>
+            Público Clientes
+          </TabButton>
           {user?.role === 'admin' && (
             <TabButton active={activeTab === 'admin'} onClick={() => setActiveTab('admin')}>
               <span className="flex items-center gap-1">
@@ -212,7 +220,7 @@ function AppInner() {
           </div>
         )}
 
-        {loading && pages.length === 0 && activeTab !== 'conversions' && (
+        {loading && pages.length === 0 && activeTab !== 'conversions' && activeTab !== 'msads' && activeTab !== 'clientsaud' && (
           <div className="flex flex-col items-center justify-center py-20 gap-3 text-gray-400">
             <Loader2 size={32} className="animate-spin text-blue-400" />
             <span>Carregando dados das páginas...</span>
@@ -224,6 +232,8 @@ function AppInner() {
         {activeTab === 'backfill' && <BackfillSection pages={pages} />}
         {activeTab === 'audiences' && <AudiencesSection pages={pages} />}
         {activeTab === 'capi' && <CapiSection pages={pages} />}
+        {activeTab === 'msads' && <MsadsSection />}
+        {activeTab === 'clientsaud' && <ActiveClientsAudienceSection />}
         {activeTab === 'tests' && <TestsSection />}
         {activeTab === 'admin' && user?.role === 'admin' && (
           <div className="bg-white border border-gray-100 rounded-2xl p-6">
